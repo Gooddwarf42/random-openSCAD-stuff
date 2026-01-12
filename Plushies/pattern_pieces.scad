@@ -1,3 +1,8 @@
+// CONSTANTS
+EPS = 0.01;
+INCH = 25.4;
+
+include<params.scad>
 
 // NOTE: This assumes the vector we import is the *outer* pattern,
 // i.e. with seaming allowance included
@@ -5,33 +10,7 @@
 // then do all the scaling we desire and newly offset to obtain the appropriate seaming allowance
 // One day this will be done properly, maybe
 
-eps = 0.01;
-inch = 25.4;
-scaling_factor = 1;
-seaming_allowance = 0.25 * inch;
-thickness_seaming_allowance_grooves = 2;
-
-has_text = true;
-pattern_name = "CholyKnitght: Wyvern and Dragon";
-pattern_part = "Dragon Body";
-text_size = 6;
-text_x_translate = -40 * scaling_factor;
-text_y_translate = -120 * scaling_factor;
-text_rotation = 100;
-
-
-folder = ""; // FILL WITH PATH TO THE FILE
-file_name = "Dragon_Body_SuperClean";
-has_info = true;
-
-info_x_translate = 10 * scaling_factor;
-info_y_translate = -15 * scaling_factor;
-
-chamfer = false;
-height = 2;
-grid_spacing = 20;
-grid_thickness= 1;
-grid_extent = 150; // ideally half of the svg size
+seaming_allowance_mm = is_seaming_allowance_in_inches ? seaming_allowance * INCH : seaming_allowance;
 
 // Computed
 svg_path = str(folder, file_name, ".svg");
@@ -47,12 +26,12 @@ show_text = false;
 
 module actual_seaming(path, sf = 1){
     scale(sf)
-    offset(delta = -seaming_allowance)
+    offset(delta = -seaming_allowance_mm)
         import(path, center = true);
 }
 
 module add_allowances(){
-    offset(delta = seaming_allowance, chamfer = chamfer)
+    offset(delta = seaming_allowance_mm, chamfer = chamfer)
         children();
 }
 
@@ -63,7 +42,7 @@ module outline(outline_height = 10){
         offset(thickness_seaming_allowance_grooves/2)
             children();
         
-        linear_extrude(outline_height + eps, center = true)
+        linear_extrude(outline_height + EPS, center = true)
         offset(-thickness_seaming_allowance_grooves/2)
             children();
     }
@@ -93,7 +72,7 @@ module seam_groove(){
 }
 
 module info(){
-    linear_extrude(height + eps, center=true){
+    linear_extrude(height + EPS, center=true){
         translate([info_x_translate, info_y_translate])
         scale(scaling_factor)
             import(svg_info_path, center = true);
@@ -109,7 +88,7 @@ module compose_text(){
 }
 
 module pattern_label() {
-    linear_extrude(height / 2 + eps)
+    linear_extrude(height / 2 + EPS)
         translate([text_x_translate, text_y_translate]) 
         rotate([0,0,text_rotation])
         compose_text();
